@@ -308,9 +308,14 @@ def main():
             break
         my_tab = find_my_tab(nodes)
         home_tab = find_exact(nodes, "首页", pred=lambda n: n["center"][1] > int(SCREEN_H * 0.78))
+        cust = find_exact(nodes, "客户服务") if my_tab else None
+        if cust:
+            tap(cust)
+            time.sleep(1.5)
+            last_progress = time.time()
+            continue
         if my_tab and home_tab:
-            cust = find_exact(nodes, "客户服务")
-            tap(cust or my_tab)
+            tap(my_tab)
             time.sleep(1.5)
             last_progress = time.time()
             continue

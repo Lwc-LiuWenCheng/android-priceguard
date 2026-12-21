@@ -149,13 +149,18 @@ def parse_nodes(xml_text):
     return nodes
 
 
-def dump_raw(retries=3):
+def dump_raw(retries=3, prefer_normal=False):
     for _ in range(retries):
         try:
             adb("shell", f"rm -f {REMOTE_XML}", timeout=10)
-            out = shell(f"uiautomator dump --compressed {REMOTE_XML}", timeout=20)
-            if "dumped to" not in out:
+            if prefer_normal:
                 out = shell(f"uiautomator dump {REMOTE_XML}", timeout=20)
+                if "dumped to" not in out:
+                    out = shell(f"uiautomator dump --compressed {REMOTE_XML}", timeout=20)
+            else:
+                out = shell(f"uiautomator dump --compressed {REMOTE_XML}", timeout=20)
+                if "dumped to" not in out:
+                    out = shell(f"uiautomator dump {REMOTE_XML}", timeout=20)
             if "dumped to" not in out:
                 time.sleep(1.2)
                 continue
@@ -390,7 +395,7 @@ def main():
     deadline = time.time() + 18
     while time.time() < deadline:
         time.sleep(1.5)
-        raw = dump_raw(retries=2)
+        raw = dump_raw(retries=2, prefer_normal=True)
         if is_result_modal(raw, parse_nodes(raw)):
             modal = True
             break
