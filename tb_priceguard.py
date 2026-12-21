@@ -264,6 +264,8 @@ def main():
                 result["screenshot_error"] = repr(e)
         try:
             shell("input keyevent KEYCODE_HOME", timeout=10)
+            shell(f"am force-stop {TB_PKG}", timeout=10)
+            shell("input keyevent KEYCODE_SLEEP", timeout=10)
         except Exception:
             pass
         os.makedirs(LOGDIR, exist_ok=True)
